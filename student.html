@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Record Management</title>
+<style>
+  body { font-family: Arial; background: #f2f4f7; margin: 0; padding: 16px; }
+  .box { max-width: 500px; margin: auto; background: white; padding: 16px;
+         border-radius: 8px; box-shadow: 0 0 8px #ccc; text-align: center; }
+  input { display: block; width: 100%; box-sizing: border-box; padding: 8px; margin: 8px 0; }
+  button { padding: 8px 14px; margin: 4px; border: none; border-radius: 4px;
+           background: #2563eb; color: white; }
+  table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 8px; }
+  th { background: #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Student Record Management</h2>
+<input id="roll" placeholder="Roll No">
+<input id="name" placeholder="Name">
+<input id="subject" placeholder="Subject">
+<input id="marks" type="number" placeholder="Marks">
+<button onclick="addStudent()">Add</button>
+<button onclick="searchStudent()">Search</button>
+<button onclick="updateStudent()">Update</button>
+<p id="result"></p>
+<table>
+  <thead><tr><th>Roll No</th><th>Name</th><th>Subject</th><th>Marks</th><th>Action</th></tr></thead>
+  <tbody id="list"></tbody>
+</table>
+</div>
+
+<script>
+  var students = [];   // array
+
+  function findStudent(roll) {
+    for (var i = 0; i < students.length; i++) {
+      if (students[i].roll == roll) return i;
+    }
+    return -1;
+  }
+
+  function addStudent() {
+    var roll = document.getElementById("roll").value;
+    var name = document.getElementById("name").value;
+    var subject = document.getElementById("subject").value;
+    var marks = document.getElementById("marks").value;
+    if (roll == "" || name == "" || subject == "" || marks == "") {
+      alert("Please fill all fields");
+      return;
+    }
+    if (findStudent(roll) != -1) {
+      alert("Roll No already exists");
+      return;
+    }
+    students.push({ roll: roll, name: name, subject: subject, marks: marks });
+    displayStudents();
+  }
+
+  function searchStudent() {
+    var i = findStudent(document.getElementById("roll").value);
+    var result = document.getElementById("result");
+    if (i == -1) {
+      result.textContent = "Record not found";
+    } else {
+      result.textContent = "Found: " + students[i].name + ", Subject: " + students[i].subject + ", Marks: " + students[i].marks;
+    }
+  }
+
+  function updateStudent() {
+    var i = findStudent(document.getElementById("roll").value);
+    var name = document.getElementById("name").value;
+    var subject = document.getElementById("subject").value;
+    var marks = document.getElementById("marks").value;
+    if (i == -1) {
+      alert("Record not found");
+      return;
+    }
+    if (name == "" || subject == "" || marks == "") {
+      alert("Enter new name, subject and marks");
+      return;
+    }
+    students[i].name = name;
+    students[i].subject = subject;
+    students[i].marks = marks;
+    displayStudents();
+  }
+
+  function displayStudents() {
+    document.getElementById("result").textContent = "";
+    var list = document.getElementById("list");
+    list.innerHTML = "";
+    for (var i = 0; i < students.length; i++) {
+      var row = list.insertRow();
+      row.insertCell().textContent = students[i].roll;
+      row.insertCell().textContent = students[i].name;
+      row.insertCell().textContent = students[i].subject;
+      row.insertCell().textContent = students[i].marks;
+      row.insertCell().innerHTML = "<button onclick='deleteStudent(" + i + ")'>Delete</button>";
+    }
+  }
+
+  function deleteStudent(i) {
+    students.splice(i, 1);
+    displayStudents();
+  }
+</script>
+</body>
+</html>
